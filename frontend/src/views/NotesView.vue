@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import DOMPurify from 'dompurify'
+import { marked } from 'marked'
 import {
   ArrowLeft,
   Delete,
@@ -28,22 +30,32 @@ const activeTagId = ref<number>()
 const keyword = ref('')
 const editingId = ref<number>()
 const detailOpen = ref(false)
-const activeDocTab = ref('edited')
+const editorMode = ref<'edit' | 'preview' | 'split'>('split')
 const form = reactive({ title: '', content: '', summary: '', tagIds: [] as number[] })
 
 const activeNote = computed(() => notes.value.find((note) => note.id === editingId.value))
+const activeKnowledgeName = computed(() => {
+  const firstTagId = form.tagIds[0]
+  return tags.value.find((tag) => tag.id === firstTagId)?.name || activeNote.value?.tags[0]?.name || '未归档知识库'
+})
 const practicedCount = computed(() => notes.value.filter((note) => note.masteryStatus !== 'UNPRACTICED').length)
 const weakCount = computed(() => notes.value.filter((note) => note.masteryStatus === 'WEAK').length)
 const filteredNotes = computed(() => notes.value)
+const renderedMarkdown = computed(() => DOMPurify.sanitize(marked.parse(form.content || '') as string))
 
 const load = async () => {
   tags.value = await api.listTags()
   notes.value = await api.listNotes({ keyword: keyword.value || undefined, tagId: activeTagId.value })
 }
 
+const setSidebarCollapsed = (value: boolean) => {
+  window.dispatchEvent(new CustomEvent('tallybook:sidebar-collapse', { detail: value }))
+}
+
 const openNote = (note: Note) => {
   editingId.value = note.id
   detailOpen.value = true
+  setSidebarCollapsed(true)
   form.title = note.title
   form.content = note.content
   form.summary = note.summary || ''
@@ -53,6 +65,7 @@ const openNote = (note: Note) => {
 const newNote = () => {
   editingId.value = undefined
   detailOpen.value = true
+  setSidebarCollapsed(true)
   form.title = ''
   form.content = ''
   form.summary = ''
@@ -61,6 +74,7 @@ const newNote = () => {
 
 const backToList = () => {
   detailOpen.value = false
+  setSidebarCollapsed(false)
 }
 
 const saveNote = async () => {
@@ -160,13 +174,6 @@ onMounted(load)
         </button>
       </div>
 
-      <div class="doc-tabs">
-        <button :class="{ active: activeDocTab === 'edited' }" type="button" @click="activeDocTab = 'edited'">编辑过</button>
-        <button :class="{ active: activeDocTab === 'viewed' }" type="button" @click="activeDocTab = 'viewed'">浏览过</button>
-        <button :class="{ active: activeDocTab === 'starred' }" type="button" @click="activeDocTab = 'starred'">我点赞的</button>
-        <button :class="{ active: activeDocTab === 'commented' }" type="button" @click="activeDocTab = 'commented'">我评论过</button>
-      </div>
-
       <div class="doc-table">
         <div class="doc-table-head">
           <span>标题</span>
@@ -206,7 +213,7 @@ onMounted(load)
         <button class="icon-command" type="button" @click="backToList">
           <el-icon><ArrowLeft /></el-icon>
         </button>
-        <strong>默认知识库</strong>
+        <strong>{{ activeKnowledgeName }}</strong>
         <button class="catalog-add" type="button" @click="newNote">
           <el-icon><Plus /></el-icon>
         </button>
@@ -264,12 +271,27 @@ onMounted(load)
 
         <el-input v-model="form.title" class="canvas-title" placeholder="无标题笔记" />
         <el-input v-model="form.summary" class="canvas-summary" placeholder="添加一句摘要，帮助之后快速回忆这篇笔记" />
-        <el-input
-          v-model="form.content"
-          class="canvas-body"
-          type="textarea"
-          placeholder="开始写笔记。这里可以记录概念、例子、问题和自己的理解。"
-        />
+        <div class="markdown-toolbar">
+          <el-segmented
+            v-model="editorMode"
+            :options="[
+              { label: '编辑', value: 'edit' },
+              { label: '分屏', value: 'split' },
+              { label: '预览', value: 'preview' }
+            ]"
+          />
+          <span>支持标题、列表、引用、代码块、表格等 Markdown 语法</span>
+        </div>
+        <div class="markdown-workbench" :class="`mode-${editorMode}`">
+          <el-input
+            v-if="editorMode !== 'preview'"
+            v-model="form.content"
+            class="canvas-body markdown-source"
+            type="textarea"
+            placeholder="例如：&#10;## 核心概念&#10;- 用自己的话解释知识点&#10;- 记录示例和疑问&#10;&#10;```sql&#10;select * from users where id = 1;&#10;```"
+          />
+          <article v-if="editorMode !== 'edit'" class="markdown-preview" v-html="renderedMarkdown"></article>
+        </div>
       </section>
     </main>
   </section>
