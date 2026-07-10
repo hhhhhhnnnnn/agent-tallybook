@@ -113,10 +113,3 @@ POST {API Base URL}/chat/completions
 - 查看练习历史
 - 配置 OpenAI-compatible 大模型接口
 
-## 当前约定
-
-- 第一版不做用户登录
-- 第一版不做文件导入
-- 第一版不接向量数据库
-- `note_ids`、`expected_points`、`missing_points` 暂用 JSON 字符串存储
-- 前端不直接保存或调用 API Key
