@@ -2,17 +2,15 @@ package com.agenttallybook.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class JsonService {
     private final ObjectMapper objectMapper;
-
-    public JsonService(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
 
     public String write(Object value) {
         try {

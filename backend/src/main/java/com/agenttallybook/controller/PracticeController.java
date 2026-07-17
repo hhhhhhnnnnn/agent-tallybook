@@ -10,6 +10,7 @@ import com.agenttallybook.entity.PracticeRecord;
 import com.agenttallybook.entity.PracticeSession;
 import com.agenttallybook.service.PracticeService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,12 +23,9 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/practice")
+@RequiredArgsConstructor
 public class PracticeController {
     private final PracticeService practiceService;
-
-    public PracticeController(PracticeService practiceService) {
-        this.practiceService = practiceService;
-    }
 
     @PostMapping("/sessions")
     public ApiResponse<PracticeSession> createSession(@Valid @RequestBody CreateSessionRequest request) {

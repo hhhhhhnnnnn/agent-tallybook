@@ -6,6 +6,7 @@ import com.agenttallybook.dto.WeaknessStatusRequest;
 import com.agenttallybook.entity.Weakness;
 import com.agenttallybook.service.WeaknessService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -18,12 +19,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/weaknesses")
+@RequiredArgsConstructor
 public class WeaknessController {
     private final WeaknessService weaknessService;
-
-    public WeaknessController(WeaknessService weaknessService) {
-        this.weaknessService = weaknessService;
-    }
 
     @GetMapping
     public ApiResponse<List<Weakness>> list(@RequestParam(required = false) WeaknessStatus status) {

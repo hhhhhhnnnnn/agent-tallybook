@@ -11,6 +11,7 @@ import com.agenttallybook.entity.PracticeSession;
 import com.agenttallybook.mapper.PracticeRecordMapper;
 import com.agenttallybook.mapper.PracticeSessionMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class PracticeService {
     private final PracticeSessionMapper sessionMapper;
     private final PracticeRecordMapper recordMapper;
@@ -25,22 +27,6 @@ public class PracticeService {
     private final LlmService llmService;
     private final JsonService jsonService;
     private final WeaknessService weaknessService;
-
-    public PracticeService(
-            PracticeSessionMapper sessionMapper,
-            PracticeRecordMapper recordMapper,
-            NoteService noteService,
-            LlmService llmService,
-            JsonService jsonService,
-            WeaknessService weaknessService
-    ) {
-        this.sessionMapper = sessionMapper;
-        this.recordMapper = recordMapper;
-        this.noteService = noteService;
-        this.llmService = llmService;
-        this.jsonService = jsonService;
-        this.weaknessService = weaknessService;
-    }
 
     public List<PracticeSession> listSessions() {
         return sessionMapper.selectList(new LambdaQueryWrapper<PracticeSession>().orderByDesc(PracticeSession::getCreatedAt));

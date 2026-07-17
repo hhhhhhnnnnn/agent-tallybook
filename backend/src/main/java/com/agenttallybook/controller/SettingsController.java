@@ -6,6 +6,7 @@ import com.agenttallybook.dto.LlmConfigResponse;
 import com.agenttallybook.service.LlmConfigService;
 import com.agenttallybook.service.LlmService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -17,14 +18,10 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/settings/llm")
+@RequiredArgsConstructor
 public class SettingsController {
     private final LlmConfigService configService;
     private final LlmService llmService;
-
-    public SettingsController(LlmConfigService configService, LlmService llmService) {
-        this.configService = configService;
-        this.llmService = llmService;
-    }
 
     @GetMapping
     public ApiResponse<LlmConfigResponse> get() {

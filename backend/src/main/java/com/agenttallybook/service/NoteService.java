@@ -10,6 +10,7 @@ import com.agenttallybook.mapper.NoteMapper;
 import com.agenttallybook.mapper.NoteTagMapper;
 import com.agenttallybook.mapper.TagMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +21,11 @@ import java.util.List;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class NoteService {
     private final NoteMapper noteMapper;
     private final NoteTagMapper noteTagMapper;
     private final TagMapper tagMapper;
-
-    public NoteService(NoteMapper noteMapper, NoteTagMapper noteTagMapper, TagMapper tagMapper) {
-        this.noteMapper = noteMapper;
-        this.noteTagMapper = noteTagMapper;
-        this.tagMapper = tagMapper;
-    }
 
     public List<NoteResponse> list(String keyword, Long tagId) {
         Set<Long> limitedIds = null;

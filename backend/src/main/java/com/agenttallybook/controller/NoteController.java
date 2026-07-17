@@ -5,6 +5,7 @@ import com.agenttallybook.dto.NoteRequest;
 import com.agenttallybook.dto.NoteResponse;
 import com.agenttallybook.service.NoteService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,12 +20,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/notes")
+@RequiredArgsConstructor
 public class NoteController {
     private final NoteService noteService;
-
-    public NoteController(NoteService noteService) {
-        this.noteService = noteService;
-    }
 
     @GetMapping
     public ApiResponse<List<NoteResponse>> list(@RequestParam(required = false) String keyword,

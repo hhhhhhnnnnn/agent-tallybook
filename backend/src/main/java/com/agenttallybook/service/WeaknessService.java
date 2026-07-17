@@ -4,18 +4,16 @@ import com.agenttallybook.domain.WeaknessStatus;
 import com.agenttallybook.entity.Weakness;
 import com.agenttallybook.mapper.WeaknessMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class WeaknessService {
     private final WeaknessMapper weaknessMapper;
-
-    public WeaknessService(WeaknessMapper weaknessMapper) {
-        this.weaknessMapper = weaknessMapper;
-    }
 
     public List<Weakness> list(WeaknessStatus status) {
         LambdaQueryWrapper<Weakness> wrapper = new LambdaQueryWrapper<Weakness>().orderByDesc(Weakness::getLastSeenAt);

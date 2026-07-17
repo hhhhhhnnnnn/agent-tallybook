@@ -4,17 +4,15 @@ import com.agenttallybook.dto.TagRequest;
 import com.agenttallybook.entity.Tag;
 import com.agenttallybook.mapper.TagMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class TagService {
     private final TagMapper tagMapper;
-
-    public TagService(TagMapper tagMapper) {
-        this.tagMapper = tagMapper;
-    }
 
     public List<Tag> list() {
         return tagMapper.selectList(new LambdaQueryWrapper<Tag>().orderByAsc(Tag::getName));

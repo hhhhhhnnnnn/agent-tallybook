@@ -5,15 +5,13 @@ import com.agenttallybook.dto.LlmConfigResponse;
 import com.agenttallybook.entity.LlmConfig;
 import com.agenttallybook.mapper.LlmConfigMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class LlmConfigService {
     private final LlmConfigMapper llmConfigMapper;
-
-    public LlmConfigService(LlmConfigMapper llmConfigMapper) {
-        this.llmConfigMapper = llmConfigMapper;
-    }
 
     public LlmConfigResponse get() {
         LlmConfig config = currentOrNull();
