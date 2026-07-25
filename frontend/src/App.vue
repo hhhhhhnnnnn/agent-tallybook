@@ -1,6 +1,18 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Collection, DataAnalysis, EditPen, Expand, Fold, Histogram, Setting } from '@element-plus/icons-vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from './stores/auth'
+import { Collection, DataAnalysis, EditPen, Expand, Fold, Histogram, Setting, SwitchButton, UserFilled } from '@element-plus/icons-vue'
+
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+const isLoginPage = computed(() => route.path === '/login')
+
+function handleLogout() {
+  auth.logout()
+  router.push('/login')
+}
 
 const navItems = [
   { to: '/notes', label: '笔记', hint: '输入与归档', icon: EditPen },
@@ -27,7 +39,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'is-collapsed': collapsed }">
+  <RouterView v-if="isLoginPage" />
+  <div v-else class="app-shell" :class="{ 'is-collapsed': collapsed }">
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">T</div>
@@ -48,6 +61,15 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <el-icon class="user-icon"><UserFilled /></el-icon>
+          <span class="user-name">{{ auth.username }}</span>
+          <el-tooltip content="退出登录" placement="right">
+            <button class="logout-btn" type="button" @click="handleLogout">
+              <el-icon><SwitchButton /></el-icon>
+            </button>
+          </el-tooltip>
+        </div>
         <div class="sidebar-footer">
           <span>Knowledge loop</span>
           <strong>Input -> Recall -> Improve</strong>

@@ -1,5 +1,6 @@
 package com.agenttallybook.service;
 
+import com.agenttallybook.common.UserContext;
 import com.agenttallybook.domain.WeaknessStatus;
 import com.agenttallybook.entity.Weakness;
 import com.agenttallybook.mapper.WeaknessMapper;
@@ -16,7 +17,9 @@ public class WeaknessService {
     private final WeaknessMapper weaknessMapper;
 
     public List<Weakness> list(WeaknessStatus status) {
-        LambdaQueryWrapper<Weakness> wrapper = new LambdaQueryWrapper<Weakness>().orderByDesc(Weakness::getLastSeenAt);
+        LambdaQueryWrapper<Weakness> wrapper = new LambdaQueryWrapper<Weakness>()
+                .eq(Weakness::getUserId, UserContext.getUserId())
+                .orderByDesc(Weakness::getLastSeenAt);
         if (status != null) {
             wrapper.eq(Weakness::getStatus, status);
         }
@@ -24,7 +27,9 @@ public class WeaknessService {
     }
 
     public Weakness get(Long id) {
-        Weakness weakness = weaknessMapper.selectById(id);
+        Weakness weakness = weaknessMapper.selectOne(new LambdaQueryWrapper<Weakness>()
+                .eq(Weakness::getId, id)
+                .eq(Weakness::getUserId, UserContext.getUserId()));
         if (weakness == null) {
             throw new IllegalArgumentException("薄弱点不存在");
         }
@@ -42,6 +47,7 @@ public class WeaknessService {
             Weakness existing = weaknessMapper.selectOne(new LambdaQueryWrapper<Weakness>()
                     .eq(Weakness::getNoteId, noteId)
                     .eq(Weakness::getContent, point)
+                    .eq(Weakness::getUserId, UserContext.getUserId())
                     .last("LIMIT 1"));
             if (existing == null) {
                 Weakness weakness = new Weakness();
@@ -50,6 +56,7 @@ public class WeaknessService {
                 weakness.setContent(point);
                 weakness.setStatus(WeaknessStatus.OPEN);
                 weakness.setOccurrenceCount(1);
+                weakness.setUserId(UserContext.getUserId());
                 weakness.setLastSeenAt(LocalDateTime.now());
                 weaknessMapper.insert(weakness);
             } else {

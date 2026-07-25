@@ -1,5 +1,6 @@
 package com.agenttallybook.service;
 
+import com.agenttallybook.common.UserContext;
 import com.agenttallybook.dto.LlmConfigRequest;
 import com.agenttallybook.dto.LlmConfigResponse;
 import com.agenttallybook.entity.LlmConfig;
@@ -28,6 +29,7 @@ public class LlmConfigService {
         config.setModelName(request.modelName());
         config.setTemperature(request.temperature());
         if (config.getId() == null) {
+            config.setUserId(UserContext.getUserId());
             llmConfigMapper.insert(config);
         } else {
             llmConfigMapper.updateById(config);
@@ -44,8 +46,8 @@ public class LlmConfigService {
     }
 
     private LlmConfig currentOrNull() {
-        return llmConfigMapper.selectList(new LambdaQueryWrapper<LlmConfig>().orderByDesc(LlmConfig::getUpdatedAt).last("LIMIT 1"))
-                .stream().findFirst().orElse(null);
+        return llmConfigMapper.selectOne(new LambdaQueryWrapper<LlmConfig>()
+                .eq(LlmConfig::getUserId, UserContext.getUserId()));
     }
 
     private LlmConfigResponse toResponse(LlmConfig config) {

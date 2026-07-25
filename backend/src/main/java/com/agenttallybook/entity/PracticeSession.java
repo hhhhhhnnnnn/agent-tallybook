@@ -16,6 +16,7 @@ public class PracticeSession {
     private String title;
     private String noteIds;
     private PracticeStatus status;
+    private Long userId;
     private LocalDateTime startedAt;
     private LocalDateTime endedAt;
     private LocalDateTime createdAt;

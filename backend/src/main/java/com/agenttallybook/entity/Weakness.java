@@ -18,6 +18,7 @@ public class Weakness {
     private String content;
     private WeaknessStatus status;
     private Integer occurrenceCount;
+    private Long userId;
     private LocalDateTime lastSeenAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

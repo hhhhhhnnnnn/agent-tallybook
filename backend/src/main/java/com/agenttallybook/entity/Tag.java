@@ -14,6 +14,7 @@ public class Tag {
     private Long id;
     private String name;
     private String color;
+    private Long userId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

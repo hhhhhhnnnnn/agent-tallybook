@@ -6,7 +6,6 @@ import com.agenttallybook.dto.CreateSessionRequest;
 import com.agenttallybook.dto.GenerateQuestionRequest;
 import com.agenttallybook.dto.QuestionResponse;
 import com.agenttallybook.dto.SubmitAnswerRequest;
-import com.agenttallybook.entity.PracticeRecord;
 import com.agenttallybook.entity.PracticeSession;
 import com.agenttallybook.service.PracticeService;
 import jakarta.validation.Valid;
@@ -55,9 +54,15 @@ public class PracticeController {
         return ApiResponse.ok(practiceService.submitAnswer(request.recordId(), request.userAnswer()));
     }
 
+    /**
+     * 追问评价。
+     * <p>
+     * 接收用户对追问的回答，结合对话历史进行评价，返回评分和新的追问。
+     * </p>
+     */
     @PostMapping("/follow-up")
-    public ApiResponse<PracticeRecord> followUp(@Valid @RequestBody SubmitAnswerRequest request) {
-        return ApiResponse.ok(practiceService.requireRecord(request.recordId()));
+    public ApiResponse<AnswerFeedbackResponse> followUp(@Valid @RequestBody SubmitAnswerRequest request) {
+        return ApiResponse.ok(practiceService.followUp(request.recordId(), request.userAnswer()));
     }
 
     @PostMapping("/sessions/{id}/finish")

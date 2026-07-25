@@ -19,6 +19,17 @@ spring:
       mode: always
       encoding: UTF-8
 
+  data:
+    redis:
+      host: 8.147.233.1
+      port: 6379
+      database: 0
+      password: 123456
+      connect-timeout: 1800000
+
+
+
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
@@ -28,3 +39,8 @@ mybatis-plus:
 app:
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  jwt:
+    secret: agent-tallybook-jwt-secret-key-change-in-production-2024
+    expiration-ms: 86400000
+
+

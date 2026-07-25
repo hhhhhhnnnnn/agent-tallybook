@@ -17,6 +17,7 @@ public class LlmConfig {
     private String apiKey;
     private String modelName;
     private BigDecimal temperature;
+    private Long userId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

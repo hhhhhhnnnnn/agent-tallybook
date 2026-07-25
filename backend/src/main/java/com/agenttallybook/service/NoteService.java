@@ -1,5 +1,6 @@
 package com.agenttallybook.service;
 
+import com.agenttallybook.common.UserContext;
 import com.agenttallybook.domain.MasteryStatus;
 import com.agenttallybook.dto.NoteRequest;
 import com.agenttallybook.dto.NoteResponse;
@@ -28,6 +29,7 @@ public class NoteService {
     private final TagMapper tagMapper;
 
     public List<NoteResponse> list(String keyword, Long tagId) {
+        Long userId = UserContext.getUserId();
         Set<Long> limitedIds = null;
         if (tagId != null) {
             limitedIds = new HashSet<>(noteTagMapper.selectList(new LambdaQueryWrapper<NoteTag>()
@@ -38,7 +40,9 @@ public class NoteService {
             }
         }
 
-        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<Note>().orderByDesc(Note::getUpdatedAt);
+        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<Note>()
+                .eq(Note::getUserId, userId)
+                .orderByDesc(Note::getUpdatedAt);
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(query -> query.like(Note::getTitle, keyword).or().like(Note::getContent, keyword));
         }
@@ -61,6 +65,7 @@ public class NoteService {
         note.setMasteryStatus(MasteryStatus.UNPRACTICED);
         note.setAverageScore(BigDecimal.ZERO);
         note.setPracticeCount(0);
+        note.setUserId(UserContext.getUserId());
         noteMapper.insert(note);
         replaceTags(note.getId(), request.tagIds());
         return get(note.getId());
@@ -79,6 +84,7 @@ public class NoteService {
 
     @Transactional
     public void delete(Long id) {
+        require(id);
         noteTagMapper.delete(new LambdaQueryWrapper<NoteTag>().eq(NoteTag::getNoteId, id));
         noteMapper.deleteById(id);
     }
@@ -98,7 +104,9 @@ public class NoteService {
     }
 
     public Note require(Long id) {
-        Note note = noteMapper.selectById(id);
+        Note note = noteMapper.selectOne(new LambdaQueryWrapper<Note>()
+                .eq(Note::getId, id)
+                .eq(Note::getUserId, UserContext.getUserId()));
         if (note == null) {
             throw new IllegalArgumentException("笔记不存在");
         }

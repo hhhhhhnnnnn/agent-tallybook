@@ -20,6 +20,7 @@ public class Note {
     private MasteryStatus masteryStatus;
     private BigDecimal averageScore;
     private Integer practiceCount;
+    private Long userId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

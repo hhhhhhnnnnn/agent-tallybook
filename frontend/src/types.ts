@@ -1,3 +1,28 @@
+export interface AuthResponse {
+  userId: number
+  username: string
+  token: string
+}
+
+export interface WeakNoteSummary {
+  noteId: number
+  noteTitle: string
+  averageScore: number
+  masteryStatus: MasteryStatus
+  weaknessCount: number
+  weaknesses: string[]
+}
+
+export interface CoachOverviewResponse {
+  overallAssessment: string
+  focusArea: string
+  weakNotes: WeakNoteSummary[]
+  suggestedNoteIds: number[]
+  masteryDistribution: Record<string, number>
+  totalNotes: number
+  openWeaknessCount: number
+}
+
 export type MasteryStatus = 'UNPRACTICED' | 'WEAK' | 'PARTIAL' | 'MASTERED'
 
 export interface ApiResponse<T> {
